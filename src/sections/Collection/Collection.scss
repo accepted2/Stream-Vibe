@@ -1,0 +1,52 @@
+.collections {
+  --collectionGroupPadding: #{fluid-to-laptop(50, 40)};
+
+  display: flex;
+  flex-direction: column;
+  row-gap: 50px;
+  padding-block: var(--section-padding-y);
+
+
+  &.tabs {
+    --tabsBodyRowGap: #{fluid-to-laptop(170,138)};
+  }
+
+  &__group {
+    display: grid;
+    row-gap: fluid(100, 75);
+
+    @include mobile-above {
+      position: relative;
+      padding: var(--collectionGroupPadding);
+      border: var(--border);
+      border-radius: var(--border-radius-l);
+
+    }
+
+  }
+
+  &__title {
+    position: absolute;
+    left: var(--collectionGroupPadding);
+    top: 0;
+    translate: 0 -50%;
+    padding: fluid-to-laptop(10, 8) fluid-to-laptop(24, 20);
+    color: var(--color-white);
+    background-color: var(--color-red-45);
+    font-size: fluid-to-laptop(20, 16);
+    font-weight: 600;
+    border-radius: var(--border-radius-s);
+
+    @include laptop {
+      border-radius: var(--border-radius-xs);
+    }
+
+  }
+
+  &__section {
+    &.section {
+      padding: 0;
+    }
+  }
+
+}

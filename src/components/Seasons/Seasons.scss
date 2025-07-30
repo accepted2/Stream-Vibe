@@ -1,0 +1,15 @@
+.seasons {
+
+  &__list {
+    @include mobile {
+      display: grid;
+      row-gap: 20px;
+    }
+  }
+
+  &__items {
+    @include mobile-above {
+      border-top: var(--border);
+    }
+  }
+}

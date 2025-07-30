@@ -1,0 +1,68 @@
+.movie-banner-card {
+  position: relative;
+  text-align: center;
+  border: var(--border);
+  border-radius: var(--border-radius-l);
+  overflow: hidden;
+
+  &__image {
+    width: 100%;
+    min-height: fluid(835, 468);
+    object-fit: cover;
+  }
+
+  &__inner {
+    @include abs-cover;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    align-items: center;
+    row-gap: fluid(30, 20);
+    padding: fluid-to-laptop(126, 104) fluid(50, 24);
+    background-image: linear-gradient(0deg, var(--color-black-08) 0%, rgba(20, 20, 20, 0.00) 100%);
+
+    @include mobile {
+      padding-block: 16px;
+    }
+
+    &--small-padding-y {
+      padding-block: fluid-to-laptop(20, 16);
+    }
+
+  }
+
+  &__body {
+    display: grid;
+    row-gap: fluid-to-laptop(4, 2);
+
+  }
+
+  &__description {
+    max-width: fluid-to-laptop(1254, 960);
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;;
+    gap: 20px;
+
+    @include mobile {
+      flex-direction: column;
+      width: 100%;
+    }
+  }
+
+  &__play-button {
+    @include mobile-s {
+      width: 100%;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    column-gap: fluid-to-laptop(10, 8);
+
+
+  }
+}

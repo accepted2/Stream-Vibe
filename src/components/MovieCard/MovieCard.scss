@@ -1,0 +1,38 @@
+.movie-card {
+  display: flex;
+  flex-direction: column;
+  row-gap: fluid(20, 12);
+  padding: fluid(20, 12);
+  background-color: var(--color-black-10);
+  border: var(--border);
+  border-radius: var(--border-radius-l);
+
+  @include laptop {
+    border-radius: var(--border-radius-m);
+  }
+
+  @include hover {
+    background-color: var(--color-white);
+  }
+
+  &__image {
+    width: 100%;
+    border-radius: inherit;
+  }
+
+  &__body {
+    display: flex;
+    justify-content: space-between;
+   
+    column-gap: 3px;
+
+  }
+
+  &__released-badge {
+    width: 100%;
+
+    &-label {
+      color: var(--color-gray-75);
+    }
+  }
+}

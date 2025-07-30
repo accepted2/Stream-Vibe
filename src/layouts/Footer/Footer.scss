@@ -1,0 +1,86 @@
+.footer {
+
+  background-color: var(--color-black-06);
+
+  &__menu {
+    --footerMenuColumns: 6;
+
+    display: grid;
+    grid-template-columns: repeat(var(--footerMenuColumns), 1fr);
+    gap: 30px fluid(30, 10);
+    padding-block: fluid(100, 50);
+    border-bottom: var(--border);
+
+    @include tablet {
+      --footerMenuColumns: 3;
+    }
+    @include mobile {
+      --footerMenuColumns: 2;
+    }
+
+    &-column {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      row-gap: fluid(24, 16);
+
+    }
+
+    &-list {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      row-gap: fluid(14, 8);
+
+    }
+  }
+
+  &__extra {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    column-gap: 16px;
+    padding-top: fluid-to-laptop(24, 20);
+    padding-bottom: fluid(50, 20);
+
+    @include mobile {
+      flex-direction: column;
+      row-gap: 20px;
+
+    }
+
+    &-links {
+      display: flex;
+      //      column-gap: fluid(20, 16);
+      column-gap: 40px;
+
+      @include mobile {
+        column-gap: 32px;
+      }
+    }
+
+    &-link {
+      position: relative;
+      padding-inline: 0;
+
+      &:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        right: -20%;
+        translate: -50%;
+        width: 1px;
+        height: 100%;
+        background-color: var(--color-black-15);
+
+        @include mobile {
+          right: -16%;
+        }
+      }
+
+
+    }
+
+
+  }
+
+}

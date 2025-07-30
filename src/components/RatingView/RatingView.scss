@@ -1,0 +1,24 @@
+.rating-view {
+  --ratingViewValue: 5;
+
+  display: flex;
+  align-items: center;
+  column-gap: 4px;
+
+  &__stars {
+    position: relative;
+
+    &-filled {
+      --ratingViewStarsClipEnd: calc(100% / 5 * var(--ratingViewValue));
+      @include abs-cover;
+
+      clip-path: polygon(
+          0 0,
+          var(--ratingViewStarsClipEnd) 0,
+          var(--ratingViewStarsClipEnd) 100%,
+          0 100%
+      );
+    }
+  }
+
+}
