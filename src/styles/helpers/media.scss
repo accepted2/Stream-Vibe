@@ -1,5 +1,6 @@
 $laptop: 1440px;
 $tablet: 1023px;
+$tablet-small: 1200px;
 $mobile: 767px;
 $mobile-s: 480px;
 
@@ -23,6 +24,12 @@ $mobile-s: 480px;
 
 @mixin tablet {
   @media (width <= $tablet) {
+    @content;
+  }
+}
+
+@mixin tablet-small{
+  @media (width < $tablet-small)  {
     @content;
   }
 }

@@ -23,13 +23,26 @@
   &__body {
     display: flex;
     justify-content: space-between;
-   
     column-gap: 3px;
+
+    @include tablet-small {
+      flex-direction: column;
+    }
 
   }
 
   &__released-badge {
     width: 100%;
+
+
+  span {
+    @include tablet-small {
+      display: flex;
+      flex-direction: column;
+    row-gap: 5px;
+    }
+  }
+
 
     &-label {
       color: var(--color-gray-75);
