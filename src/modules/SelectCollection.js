@@ -1,263 +1,53 @@
-import BaseComponent from "@/modules/generic/BaseComponent";
-import MatchMedia from "@/constans/MatchMedia";
-
-const rootSelector = '[data-js-select]'
-
-class Select extends BaseComponent {
-  selectors = {
-    root: rootSelector,
-    originalControl: '[data-js-select-original-control]',
-    button: '[data-js-select-button]',
-    dropdown: '[data-js-select-dropdown]',
-    option: '[data-js-select-option]',
-  }
-
-  stateClasses = {
-    isExpanded: 'is-expanded',
-    isSelected: 'is-selected',
-    isCurrent: 'is-current',
-    isOnTheLeftSide: 'is-on-the-left-side',
-    isOnTheRightSide: 'is-on-the-right-side',
-
-  }
-
-  a11yAttributes = {activeDescendant: 'aria-activedescendant'}
-
-  initialState = {
-    isExpanded: false,
-    currentOptionIndex: null,
-    selectedOptionElement: null,
-  }
-
-  constructor(rootElement) {
-    super();
-    this.rootElement = rootElement;
-    this.originalControlElement = this.rootElement.querySelector(this.selectors.originalControl)
-    this.buttonElement = this.rootElement.querySelector(this.selectors.button)
-    this.dropdownElement = this.rootElement.querySelector(this.selectors.dropdown)
-    this.optionElements = this.rootElement.querySelectorAll(this.selectors.option)
-    this.state = this.getProxyState({
-      ...this.initialState,
-      currentOptionIndex: this.originalControlElement.selectedIndex,
-      selectedOptionElement: this.optionElements[this.originalControlElement.selectedIndex],
-    })
-    setTimeout(this.fixDropdownPosition, 500)
-    this.toggleA11yVisibility()
-    this.bindEvents()
-  }
-
-  updateUI() {
-    const {
-      isExpanded,
-      currentOptionIndex,
-      selectedOptionElement,
-
-    } = this.state
-
-    const newSelectedOptionValue = selectedOptionElement.textContent.trim()
-
-    const updateOriginalControl = () => {
-
-      this.originalControlElement.value = newSelectedOptionValue
-    }
-
-    const updateButton = () => {
-      this.buttonElement.textContent = newSelectedOptionValue
-      this.buttonElement.classList.toggle(this.stateClasses.isExpanded, isExpanded)
-      this.buttonElement.ariaExpanded = isExpanded
-      this.buttonElement.setAttribute(
-        this.a11yAttributes.activeDescendant,
-        this.optionElements[currentOptionIndex].id
-      )
-    }
-
-    const updateDropdown = () => {
-      this.dropdownElement.classList.toggle(this.stateClasses.isExpanded, isExpanded)
-    }
-
-    const updateOptions = () => {
-      this.optionElements.forEach((optionElement, index) => {
-        const isCurrent = currentOptionIndex === index
-        const isSelected = selectedOptionElement === optionElement
-
-        optionElement.classList.toggle(this.stateClasses.isCurrent, isCurrent)
-        optionElement.classList.toggle(this.stateClasses.isSelected, isSelected)
-        optionElement.ariaSelected = isSelected
-      })
-    }
-
-    updateOriginalControl()
-    updateButton()
-    updateDropdown()
-    updateOptions()
-  }
-
-  fixDropdownPosition = () => {
-    const viewportWidth = document.documentElement.clientWidth
-    const viewportCentralX = viewportWidth / 2
-    const {width, x} = this.buttonElement.getBoundingClientRect()
-    const buttonCentralX = x + width / 2
-    const isButtonOnTheLeftViewportSide = buttonCentralX < viewportCentralX
-
-    this.dropdownElement.classList.toggle(
-      this.stateClasses.isOnTheLeftSide,
-      isButtonOnTheLeftViewportSide
-    )
-    this.dropdownElement.classList.toggle(
-      this.stateClasses.isOnTheRightSide,
-      !isButtonOnTheLeftViewportSide
-    )
-  }
-
-
-  toggleA11yVisibility(isMobileDevice = MatchMedia.mobile.matches) {
-    this.originalControlElement.tabIndex = isMobileDevice ? 0 : -1
-    this.buttonElement.tabIndex = isMobileDevice ? -1 : 0
-    this.originalControlElement.ariaHidden = !isMobileDevice
-    this.buttonElement.ariaHidden = isMobileDevice
-
-  }
-
-  toggleExpandedState() {
-    this.state.isExpanded = !this.state.isExpanded
-  }
-
-  expand() {
-    this.state.isExpanded = true
-  }
-
-  collapse() {
-    this.state.isExpanded = false
-  }
-
-  get isNeedToExpand() {
-    const isButtonFocused = document.activeElement === this.buttonElement
-
-    return (!this.state.isExpanded && isButtonFocused)
-  }
-
-  selectCurrentOption() {
-    this.state.selectedOptionElement = this.optionElements[this.state.currentOptionIndex]
-  }
-
-  onMobileMatchMediaChange = (event) => {
-    this.toggleA11yVisibility(event.matches)
-  }
-
-  onOriginalControlChange = () => {
-    this.state.selectedOptionElement = this.optionElements[this.originalControlElement.selectedIndex]
-  }
-
-  onButtonClick = () => {
-    this.toggleExpandedState()
-  }
-
-  onClick = (event) => {
-    const {target} = event
-
-    const isButtonCLick = target === this.buttonElement
-    const isOutsideDropdownClick = target.closest(this.selectors.dropdown) !== this.dropdownElement
-
-    if (!isButtonCLick && isOutsideDropdownClick) {
-      this.collapse()
-      return
-    }
-
-    const isOptionClick = target.matches(this.selectors.option)
-
-    if (isOptionClick) {
-      this.state.selectedOptionElement = target
-      this.state.currentOptionIndex = [...this.optionElements]
-        .findIndex((optionElement) => optionElement === target)
-      this.collapse()
-    }
-
-  }
-
-  onArrowUpKeyDown = () => {
-    if (this.isNeedToExpand) {
-      this.expand()
-      return
-    }
-
-    if (this.state.currentOptionIndex > 0) {
-      this.state.currentOptionIndex--
-    }
-  }
-
-  onArrowDownKeyDown = () => {
-    if (this.isNeedToExpand) {
-      this.expand()
-      return
-    }
-
-    if (this.state.currentOptionIndex < this.optionElements.length - 1) {
-      this.state.currentOptionIndex++
-    }
-  }
-
-  onSpaceKeyDown = () => {
-    if (this.isNeedToExpand) {
-      this.expand()
-      return
-    }
-
-    this.selectCurrentOption()
-    this.collapse()
-  }
-
-  onEnterKeyDown = () => {
-    if (this.isNeedToExpand) {
-      this.expand()
-      return
-    }
-    this.selectCurrentOption()
-    this.collapse()
-
-  }
-  onEscapeKeyDown = () => {
-    this.collapse()
-  }
-
-  onKeyDown = (event) => {
-    const {code} = event
-
-    const action = {
-      ArrowUp: this.onArrowUpKeyDown,
-      ArrowDown: this.onArrowDownKeyDown,
-      Space: this.onSpaceKeyDown,
-      Enter: this.onEnterKeyDown,
-      Escape: this.onEscapeKeyDown,
-    }[code]
-
-    if (action) {
-      event.preventDefault()
-      action()
-    }
-  }
-
-  bindEvents() {
-    MatchMedia.mobile.addEventListener('change', this.onMobileMatchMediaChange)
-    this.originalControlElement.addEventListener('change', this.onOriginalControlChange)
-    this.buttonElement.addEventListener('click', this.onButtonClick)
-    document.addEventListener('click', this.onClick)
-    this.rootElement.addEventListener('keydown', this.onKeyDown)
-  }
+import MatchMedia from '@/constans/MatchMedia';
+const rootSelector = '[data-js-select]';
+class Select {
+ constructor(root) {
+  this.root=root; this.native=root.querySelector('[data-js-select-original-control]');
+  this.button=root.querySelector('[data-js-select-button]'); this.list=root.querySelector('[data-js-select-dropdown]');
+  this.options=Array.from(root.querySelectorAll('[data-js-select-option]'));
+  if(!this.native||!this.button||!this.list||!this.options.length)return;
+  this.open=false;this.index=Math.max(0,this.native.selectedIndex);this.render();
+  this.mobile=()=>{this.close();const m=MatchMedia.mobile.matches;this.native.tabIndex=m?0:-1;this.native.setAttribute('aria-hidden',String(!m));this.button.tabIndex=m?-1:0;this.button.setAttribute('aria-hidden',String(m));};
+  this.mobile();MatchMedia.mobile.addEventListener('change',this.mobile);
+  this.native.addEventListener('change',()=>{this.index=Math.max(0,this.native.selectedIndex);this.render()});
+  this.native.form?.addEventListener('reset',()=>requestAnimationFrame(()=>{this.index=Math.max(0,this.native.selectedIndex);this.close()}));
+  this.button.addEventListener('click',()=>{if(!this.native.disabled)this.open?this.close():this.expand()});
+  this.list.addEventListener('click',e=>{const option=e.target.closest('[data-js-select-option]');if(!this.open||!option)return;const i=this.options.indexOf(option);if(i>=0)this.choose(i)});
+  document.addEventListener('pointerdown',e=>{if(!root.contains(e.target))this.close()});
+  root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget))this.close()});
+  window.addEventListener('resize',()=>{if(this.open)this.position()});
+  window.addEventListener('scroll',()=>{if(this.open)this.position()},{passive:true,capture:true});
+  this.button.addEventListener('keydown',e=>this.key(e));
+ }
+ position(){
+  const r=this.button.getBoundingClientRect(),width=document.documentElement.clientWidth;
+  const left=r.left+Math.min(300,width-24)<=width-12;
+  this.list.classList.toggle('is-on-the-left-side',left);
+  this.list.classList.toggle('is-on-the-right-side',!left);
+  const below=innerHeight-r.bottom-12,above=r.top-12,up=below<180&&above>below;
+  this.list.classList.toggle('is-above',up);
+  this.list.style.setProperty('--dropdown-room',Math.max(64,Math.min(280,up?above:below))+'px');
+ }
+ render(){
+  const selected=this.native.selectedIndex;
+  this.button.textContent=this.native.options[selected]?.textContent.trim()||'';
+  this.button.classList.toggle('is-expanded',this.open);
+  this.button.setAttribute('aria-expanded',String(this.open));
+  if(this.open)this.button.setAttribute('aria-activedescendant',this.options[this.index].id);else this.button.removeAttribute('aria-activedescendant');
+  this.list.classList.toggle('is-expanded',this.open);
+  this.list.setAttribute('aria-hidden',String(!this.open));
+  this.options.forEach((o,i)=>{o.classList.toggle('is-current',this.open&&i===this.index);o.classList.toggle('is-selected',i===selected);o.setAttribute('aria-selected',String(i===selected))});
+ }
+ expand(){if(this.native.disabled)return;this.index=Math.max(0,this.native.selectedIndex);this.open=true;this.position();this.render();this.reveal()}
+ close(){if(!this.open)return;this.open=false;this.index=Math.max(0,this.native.selectedIndex);this.render()}
+ choose(i){const changed=this.native.selectedIndex!==i;this.native.selectedIndex=i;this.index=i;this.close();this.render();if(changed){this.native.dispatchEvent(new Event('input',{bubbles:true}));this.native.dispatchEvent(new Event('change',{bubbles:true}));}this.button.focus({preventScroll:true})}
+ reveal(){const el=this.options[this.index];if(!el)return;const top=el.offsetTop,bottom=top+el.offsetHeight;if(top<this.list.scrollTop)this.list.scrollTop=top;else if(bottom>this.list.scrollTop+this.list.clientHeight)this.list.scrollTop=bottom-this.list.clientHeight}
+ key(e){if(this.native.disabled||e.key==='Tab'){this.close();return}
+  if(e.key==='Escape'){if(this.open){e.preventDefault();this.close()}return}
+  if(!['ArrowUp','ArrowDown','Home','End','Enter',' '].includes(e.key))return;e.preventDefault();
+  if(!this.open){this.expand();return}
+  if(e.key==='Enter'||e.key===' '){this.choose(this.index);return}
+  this.index=e.key==='Home'?0:e.key==='End'?this.options.length-1:Math.max(0,Math.min(this.options.length-1,this.index+(e.key==='ArrowDown'?1:-1)));this.render();this.reveal()
+ }
 }
-
-class SelectCollection {
-
-  constructor() {
-    this.init()
-  }
-
-  init() {
-    document.querySelectorAll(rootSelector).forEach((element) => {
-      new Select(element)
-    })
-  }
-
-}
-
-
-export default SelectCollection
+export default class SelectCollection {constructor(){document.querySelectorAll(rootSelector).forEach(root=>new Select(root))}}

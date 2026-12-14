@@ -25,8 +25,9 @@ const Select = (props) => {
     dropdown: `${id}-dropdown`,
   }
 
-  const selectedOptionIndex = options.findIndex(({isSelected}) => isSelected) ?? options[0]
+  const selectedOptionIndex = Math.max(0, options.findIndex(({isSelected}) => isSelected))
   const selectedOption = options[selectedOptionIndex]
+  if (!selectedOption) return null
 
   const getOptionId = (index) => {
     return `${id}-option-${index}`
@@ -88,7 +89,7 @@ const Select = (props) => {
           {options.map((option, index) => {
             const {
               value,
-              isSelected = false
+              isSelected = index === selectedOptionIndex
             } = option
 
 

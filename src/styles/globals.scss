@@ -81,3 +81,7 @@ a {
   min-width: 0;
 }
 
+
+/* Shared interaction timing — avoid animating layout properties. */
+:where(a,button,label,input,textarea,select,summary,[role="button"],[role="tab"]){transition-property:color,background-color,border-color,box-shadow,opacity,transform;transition-duration:.22s;transition-timing-function:ease;}
+@media(prefers-reduced-motion:reduce){:where(a,button,label,input,textarea,select,summary,[role="button"],[role="tab"]){transition-duration:0s!important;}}
